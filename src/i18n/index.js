@@ -75,7 +75,7 @@ export function tr(s) {
 
 // ------------------------------------------------------------------ page translation
 // text written by people or by the AI must never be changed
-const SKIP = '.chat-list .msg, .chat-list .bubble:not(.muted), .chat-side li, .board, script, style, textarea, [data-noi18n]';
+const SKIP = '.chat-list .msg, .chat-list .bubble:not(.muted), .uname, .board, script, style, textarea, [data-noi18n]';
 const seen = new WeakMap(); // text node -> what we wrote
 
 function text(node) {

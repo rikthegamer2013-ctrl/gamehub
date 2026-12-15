@@ -7,12 +7,12 @@
 //    touch this site's cookies or API
 import http from 'node:http';
 import https from 'node:https';
-import dns from 'node:dns';
 import net from 'node:net';
 import zlib from 'node:zlib';
 import crypto from 'node:crypto';
 import express, { Router } from 'express';
 import { requireAuth, limited } from './auth.js';
+import { familyResolve, badName, forceSafeSearch, BLOCKED_MSG } from './filter.js';
 
 const MAX_REWRITE = 8 * 1024 * 1024;
 const MAX_STREAM = 50 * 1024 * 1024;
@@ -50,22 +50,22 @@ function guardedLookup(hostname, options, cb) {
     cb = options;
     options = {};
   }
-  dns.lookup(hostname, { ...options, all: true }, (err, addrs) => {
+  familyResolve(hostname, (err, list) => {
     if (err) return cb(err);
-    const ok = addrs.filter((a) => !isPrivateIp(a.address));
+    const ok = list.filter((ip) => !isPrivateIp(ip)).map((address) => ({ address, family: 4 }));
     if (!ok.length) return cb(new Error('blocked address'));
     if (options.all) return cb(null, ok);
     cb(null, ok[0].address, ok[0].family);
   });
 }
-
 const b64 = (s) => Buffer.from(s, 'utf8').toString('base64url');
 const unb64 = (s) => Buffer.from(s, 'base64url').toString('utf8');
 
 function checkTarget(u) {
   if (u.protocol !== 'http:' && u.protocol !== 'https:') throw new Error('Only http and https addresses are supported.');
   const host = u.hostname.replace(/^\[|\]$/g, '');
-  if (net.isIP(host) && isPrivateIp(host)) throw new Error('That address is not allowed.');
+  if (net.isIP(host)) throw new Error('That address is not allowed.');
+  if (badName(host)) throw new Error(BLOCKED_MSG);
   if (u.username || u.password) throw new Error('Addresses with logins are not supported.');
 }
 
@@ -88,6 +88,7 @@ async function fetchFollow(startUrl, method, body, reqHeaders) {
   let url = startUrl;
   for (let i = 0; i < 6; i++) {
     checkTarget(url);
+    forceSafeSearch(url);
     const headers = {
       'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
       accept: reqHeaders.accept || '*/*',

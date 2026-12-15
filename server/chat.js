@@ -1,7 +1,8 @@
 import { WebSocketServer } from 'ws';
 import crypto from 'node:crypto';
-import { db, save } from './db.js';
-import { userFromCookieHeader } from './auth.js';
+import { db, save, userKey } from './db.js';
+import { userFromCookieHeader, limited } from './auth.js';
+import { handleSocial, socialState } from './social.js';
 
 export function attachChat(server) {
   const wss = new WebSocketServer({ noServer: true, maxPayload: 4096 });
@@ -10,6 +11,10 @@ export function attachChat(server) {
   const broadcast = (obj) => {
     const s = JSON.stringify(obj);
     for (const c of wss.clients) if (c.readyState === 1) c.send(s);
+  };
+  const sendTo = (name, obj) => {
+    const s = JSON.stringify(obj);
+    for (const c of wss.clients) if (c.readyState === 1 && c.user === name) c.send(s);
   };
   const presence = () => broadcast({ type: 'online', users: [...online.keys()].sort() });
 
@@ -40,9 +45,11 @@ export function attachChat(server) {
     ws.on('pong', () => (ws.alive = true));
     online.set(ws.user, (online.get(ws.user) || 0) + 1);
     ws.send(JSON.stringify({ type: 'history', messages: db.messages.slice(-100) }));
+    ws.send(JSON.stringify(socialState(userKey(ws.user))));
     presence();
 
     let recent = [];
+    let burst = [];
     ws.on('message', (raw) => {
       let m;
       try {
@@ -50,8 +57,14 @@ export function attachChat(server) {
       } catch {
         return;
       }
-      if (m?.type !== 'msg' || typeof m.text !== 'string') return;
       const now = Date.now();
+      if (m?.type === 'friend' || m?.type === 'dm' || m?.type === 'dmopen') {
+        burst = burst.filter((t) => now - t < 1000);
+        if (burst.length >= 10) return;
+        burst.push(now);
+        return handleSocial(ws.user, m, sendTo, limited);
+      }
+      if (m?.type !== 'msg' || typeof m.text !== 'string') return;
       recent = recent.filter((t) => now - t < 5000);
       if (recent.length >= 5) return ws.send(JSON.stringify({ type: 'error', error: 'You are sending too fast.' }));
       const text = m.text.replace(/\s+/g, ' ').trim().slice(0, 300);

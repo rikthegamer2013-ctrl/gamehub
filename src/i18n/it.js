@@ -458,6 +458,27 @@ You are already in a room in another tab.¦Sei già in una stanza in un'altra sc
 The server is full right now, try again later.¦Il server è pieno, riprova più tardi.
 No room with that code.¦Nessuna stanza con quel codice.
 The browser is switched off on this site.¦Il browser è disattivato su questo sito.
+18+ sites are blocked.¦I siti per adulti (18+) sono bloccati.
+No player with that name.¦Nessun giocatore con quel nome.
+Unblock this player first.¦Prima sblocca questo giocatore.
+Your friends list is full.¦La lista amici è piena.
+Friend request sent.¦Richiesta di amicizia inviata.
+You can only message friends.¦Puoi scrivere solo agli amici.
+Friend requests¦Richieste di amicizia
+Friends¦Amici
+Add friend¦Aggiungi
+Add a friend by username¦Aggiungi un amico per nome utente
+Accept¦Accetta
+Decline¦Rifiuta
+Block¦Blocca
+Unblock¦Sblocca
+Remove friend¦Rimuovi amico
+Blocked¦Bloccati
+No friends yet. Add someone by name, or press + next to a player.¦Ancora nessun amico. Aggiungi qualcuno per nome o premi + accanto a un giocatore.
+Say hi to your friend 👋¦Saluta il tuo amico 👋
+Back to lobby chat¦Torna alla chat generale
+Only you and your friend see these in the site. The site owner can access stored messages.¦Nel sito li vedete solo tu e il tuo amico. Il proprietario del sito può accedere ai messaggi salvati.
+pending¦in attesa
 That room is full.¦La stanza è piena.
 That race has already started.¦La gara è già iniziata.
 `;

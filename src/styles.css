@@ -315,3 +315,14 @@ kbd { background: var(--panel2); border: 1px solid var(--line); border-bottom-wi
 select.lang { width: auto; padding: .3rem .4rem; border-radius: 8px; background: var(--panel2); color: var(--text); border: 1px solid var(--line); font: inherit; font-size: .8rem; max-width: 7.5rem; }
 
 .lang-note { position: fixed; bottom: 12px; right: 12px; z-index: 50; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: .35rem .8rem; font-size: .85rem; }
+
+/* friends and direct messages */
+.chat-side { overflow-y: auto; }
+.chat-side h4 { margin: 1rem 0 0; font-size: .8rem; color: var(--muted); text-transform: uppercase; }
+.chat-side li { display: flex; align-items: center; gap: .35rem; }
+.chat-side li .uname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 7px; padding: .1rem .45rem; font: inherit; font-size: .75rem; cursor: pointer; }
+.mini.open { flex: 1; text-align: left; font-size: .85rem; overflow: hidden; }
+.unread { background: var(--accent2); color: #fff; border-radius: 99px; padding: 0 .4rem; font-size: .7rem; font-weight: 700; }
+.add-friend { display: flex; gap: .35rem; margin-top: .5rem; }
+.add-friend input { min-width: 0; font-size: .8rem; padding: .3rem .45rem; }

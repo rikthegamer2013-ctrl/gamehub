@@ -77,6 +77,7 @@ The site follows the visitor's browser language and has a menu to change it. Eng
 - **Data** lives in `data/db.json` (users, sessions, chat, scores). Passwords are stored as scrypt hashes. Back this file up.
 - **No email means no password reset.** If someone forgets their password you'd have to delete their entry from `db.json`.
 - **AI**: the key stays on the server (`.env`), never in the browser. Change the model with `AI_MODEL`.
+- **18+ filter** (`server/filter.js`): adult sites are blocked through Cloudflare's family DNS and search is forced into safe mode. No filter catches everything.
 - **Proxy browser**: pages are fetched by the server, so websites see the server's IP. It blocks internal/private addresses and runs proxied pages in a sandbox. It works best on simple sites; heavy web apps, video streaming and logins often don't work. It is not a real VPN and does not hide users from whoever runs the server.
 - **Hosting**: use a host that runs Node (Render, Railway, Fly.io, a VPS). Set `SECURE_COOKIES=1` when using HTTPS. Persistent disk is needed so `data/` survives restarts.
 - The storage is a JSON file, fine for a small community. Move to SQLite/Postgres if it grows.
