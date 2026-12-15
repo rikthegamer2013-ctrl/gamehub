@@ -1,0 +1,119 @@
+import http from 'node:http';
+import path from 'node:path';
+import fs from 'node:fs';
+import express from 'express';
+import { db, save, flushSync } from './db.js';
+
+try {
+  process.loadEnvFile('.env');
+} catch {
+  /* no .env file: use real environment variables */
+}
+
+const { attachUser, authRouter, requireAuth } = await import('./auth.js');
+const { aiRouter } = await import('./ai.js');
+const { attachChat } = await import('./chat.js');
+const { attachRace } = await import('./race.js');
+const { attachFootball } = await import('./football.js');
+const { attachFps } = await import('./fps.js');
+const { i18nRouter } = await import('./i18n.js');
+const { proxyRouter, proxyTokenRouter } = await import('./proxy.js');
+
+const app = express();
+app.disable('x-powered-by');
+app.set('trust proxy', false);
+
+app.use((req, res, next) => {
+  res.set('X-Content-Type-Options', 'nosniff');
+  // The site itself may not be framed by others. Proxied pages (/p/) use a CSP
+  // frame-ancestors rule instead, because they are shown in our own sandboxed iframe.
+  if (!req.path.startsWith('/p/')) res.set('X-Frame-Options', 'SAMEORIGIN');
+  next();
+});
+
+// Proxied pages (token in URL, no cookies needed)
+const proxyOff = process.env.PROXY_BROWSER === 'off';
+if (!proxyOff) app.use('/p', proxyRouter);
+
+// API
+const api = express.Router();
+api.use(express.json({ limit: '20kb' }));
+api.use((req, res, next) => {
+  // CSRF guard: state-changing requests must come from this site
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    const origin = req.headers.origin;
+    if (origin) {
+      let ok = false;
+      try {
+        ok = new URL(origin).host === req.headers.host;
+      } catch {}
+      if (!ok) return res.status(403).json({ error: 'Bad origin.' });
+    }
+  }
+  res.set('Cache-Control', 'no-store');
+  next();
+});
+api.use(attachUser);
+api.use(authRouter);
+api.use('/ai', aiRouter);
+api.use('/i18n', i18nRouter);
+if (proxyOff) api.use('/proxy', (_req, res) => res.status(403).json({ error: 'The browser is switched off on this site.' }));
+else api.use('/proxy', proxyTokenRouter);
+
+const GAME_RE = /^[a-z0-9-]{1,30}$/;
+api.get('/scores/:game', (req, res) => {
+  const { game } = req.params;
+  if (!GAME_RE.test(game)) return res.status(400).json({ error: 'Bad game.' });
+  const table = db.scores['g_' + game] || {};
+  const top = Object.values(table)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 10);
+  res.json({ scores: top });
+});
+api.post('/scores/:game', requireAuth, (req, res) => {
+  const { game } = req.params;
+  const score = Number(req.body?.score);
+  if (!GAME_RE.test(game) || !Number.isFinite(score) || score < 0 || score > 1e9)
+    return res.status(400).json({ error: 'Bad score.' });
+  const table = (db.scores['g_' + game] ??= {});
+  const key = 'u_' + req.user.name.toLowerCase();
+  if (!table[key] || table[key].score < score) {
+    table[key] = { user: req.user.name, score: Math.floor(score) };
+    save();
+  }
+  res.json({ ok: true });
+});
+api.use((_req, res) => res.status(404).json({ error: 'Not found.' }));
+app.use('/api', api);
+
+// Built frontend (after `npm run build`)
+const dist = path.resolve('dist');
+if (fs.existsSync(dist)) {
+  app.use(express.static(dist));
+  app.get(/^\/(?!api|p\/|ws).*/, (_req, res) => res.sendFile(path.join(dist, 'index.html')));
+}
+
+const server = http.createServer(app);
+attachChat(server);
+attachRace(server);
+attachFootball(server);
+attachFps(server);
+
+const port = Number(process.env.PORT) || 3001;
+server.listen(port, () => {
+  console.log(`GameHub server on http://localhost:${port}`);
+  if (!process.env.AI_API_KEY && !process.env.ANTHROPIC_API_KEY) console.log('  (AI disabled: set AI_API_KEY in .env)');
+  else console.log(`  AI: ${process.env.AI_PROVIDER || 'anthropic'} / ${process.env.AI_MODEL || 'claude-haiku-5-5'}`);
+});
+
+// Never let one bad request take the whole site down
+process.on('uncaughtException', (e) => console.error('uncaught:', e));
+process.on('unhandledRejection', (e) => console.error('unhandled:', e));
+
+for (const sig of ['SIGINT', 'SIGTERM']) {
+  process.on(sig, () => {
+    flushSync();
+    process.exit(0);
+  });
+}
+

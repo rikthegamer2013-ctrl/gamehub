@@ -1,0 +1,16 @@
+// To add a game: create src/games/yourgame.jsx (default-export a React component
+// that receives `onScore(number)` and `user` props), then add one line below.
+// Set wide: true for games that need the full page width.
+import Snake from './snake.jsx';
+import TicTacToe from './tictactoe.jsx';
+import Racer from './racer/Racer.jsx';
+import Football from './football/Football.jsx';
+import Fps from './fps/Fps.jsx';
+
+export const games = [
+  { id: 'fps', title: 'Arena Five', emoji: '🎯', color: '#7c5cff', desc: 'First-person shooter: 5 characters, free-for-all and team deathmatch.', wide: true, Component: Fps },
+  { id: 'football', title: 'Street Legends 11', emoji: '⚽', color: '#35b85a', desc: '11-a-side 3D football: kick off, tournament, online 1v1.', wide: true, Component: Football },
+  { id: 'racer', title: 'Turbo GP', emoji: '🏎️', color: '#ff3b3b', desc: 'Arcade F1 racing: 20 tracks, pit stops, turbo, multiplayer.', wide: true, Component: Racer },
+  { id: 'snake', title: 'Snake', emoji: '🐍', color: '#38d98a', desc: 'Eat, grow, don\'t crash.', Component: Snake },
+  { id: 'tictactoe', title: 'Tic-Tac-Toe', emoji: '❌', color: '#ff9f43', desc: 'Beat the computer. Hard mode is unbeatable.', Component: TicTacToe },
+];
