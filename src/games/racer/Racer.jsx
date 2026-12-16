@@ -4,6 +4,7 @@ import { COMPOUNDS } from './physics.js';
 import { RaceNet } from './net.js';
 import TrackPicker, { Thumb } from './TrackPicker.jsx';
 import RaceView from './RaceView.jsx';
+import { enterNative } from '../../immersive.js';
 
 const LAP_CHOICES = [2, 3, 5, 8, 10];
 
@@ -222,6 +223,7 @@ export default function Racer({ onScore, user }) {
           <button
             className="btn primary big"
             onClick={() => {
+              enterNative();
               setCfg({ mode: sp.mode, trackId: sp.trackId, laps: sp.laps, bots: sp.bots, difficulty: sp.difficulty, comp: sp.comp });
               setMpInfo(null);
               setRaceKey((k) => k + 1);

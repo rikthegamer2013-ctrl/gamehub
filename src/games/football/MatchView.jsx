@@ -4,6 +4,7 @@ import { RemoteMatch } from './snapshot.js';
 import { FootballRenderer, kitsFor } from './render3d.js';
 import { FootballControls } from './controls.js';
 import { MatchSound } from './sound.js';
+import { useImmersive } from '../../immersive.js';
 
 const STEP = 1 / 60;
 const PHASE_LABEL = { 1: '1ST', 2: '2ND', 3: 'ET1', 4: 'ET2' };
@@ -61,6 +62,7 @@ export default function MatchView({ match, net, onExit, onResult }) {
   const [paused, setPaused] = useState(false);
   const [end, setEnd] = useState(null);
   const [error, setError] = useState('');
+  const [full, toggleFull] = useImmersive();
   const [viewName, setViewName] = useState('TV');
   const [muted, setMuted] = useState(false);
   const [touch, setTouch] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches);
@@ -262,7 +264,6 @@ export default function MatchView({ match, net, onExit, onResult }) {
       window.removeEventListener('pointerdown', wake);
       window.removeEventListener('keydown', wake);
       R.dispose();
-      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -278,12 +279,6 @@ export default function MatchView({ match, net, onExit, onResult }) {
     onPointerCancel: () => (name === 'sprint' ? delete controls.current.held.sprint : controls.current.release(name)),
     onContextMenu: (e) => e.preventDefault(),
   });
-
-  const fullscreen = () => {
-    const el = wrap.current.parentElement;
-    if (document.fullscreenElement) document.exitFullscreen();
-    else el.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape').catch(() => {})).catch(() => {});
-  };
 
   return (
     <div className="race-shell">
@@ -311,7 +306,7 @@ export default function MatchView({ match, net, onExit, onResult }) {
           {online && <button className="rbtn" onClick={() => onExit('menu')} title="Leave the match (forfeit)">🚪</button>}
           <button className="rbtn" onClick={() => api.current.camera()} title="Camera (C)">🎥 {viewName}</button>
           <button className="rbtn" onClick={() => api.current.mute()} title="Sound (M)">{muted ? '🔇' : '🔊'}</button>
-          <button className="rbtn" onClick={fullscreen} title="Fullscreen">⛶</button>
+          <button className="rbtn" onClick={toggleFull} title={full ? 'Exit fullscreen' : 'Fullscreen'}>{full ? '✕' : '⛶'}</button>
           <button className={`rbtn ${touch ? 'on' : ''}`} onClick={() => setTouch(!touch)} title="Touch controls">👆</button>
         </div>
         {banner && (

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useImmersive, enterNative } from '../immersive.js';
 
 const N = 20;
 const CELL = 24;
@@ -42,7 +43,10 @@ export default function Snake({ onScore }) {
   const [score, setScore] = useState(0);
   const [state, setState] = useState('idle'); // idle | playing | over
 
+  const [full, toggleFull] = useImmersive(state !== 'idle');
+
   const start = () => {
+    enterNative();
     const snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
     g.current = { snake, dir: { x: 1, y: 0 }, next: { x: 1, y: 0 }, food: placeFood(snake), score: 0 };
     setScore(0);
@@ -107,6 +111,7 @@ export default function Snake({ onScore }) {
 
   return (
     <div className="game-box">
+      {full && <button className="rbtn exit-full" onClick={toggleFull} title="Exit fullscreen">✕</button>}
       <div className="game-hud">
         <span>Score: <b>{score}</b></span>
         <span className="muted">Arrow keys / WASD</span>

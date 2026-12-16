@@ -17,7 +17,7 @@ const { attachRace } = await import('./race.js');
 const { attachFootball } = await import('./football.js');
 const { attachFps } = await import('./fps.js');
 const { i18nRouter } = await import('./i18n.js');
-const { proxyRouter, proxyTokenRouter } = await import('./proxy.js');
+const { proxyRouter, proxyTokenRouter, framedErrorPage } = await import('./proxy.js');
 
 const app = express();
 app.disable('x-powered-by');
@@ -27,7 +27,13 @@ app.use((req, res, next) => {
   res.set('X-Content-Type-Options', 'nosniff');
   // The site itself may not be framed by others. Proxied pages (/p/) use a CSP
   // frame-ancestors rule instead, because they are shown in our own sandboxed iframe.
-  if (!req.path.startsWith('/p/')) res.set('X-Frame-Options', 'SAMEORIGIN');
+  if (!req.path.startsWith('/p/')) {
+    res.set('X-Frame-Options', 'SAMEORIGIN');
+    // the browser's frame may only show proxied pages, so a page cannot slip past the proxy and its filter
+    res.set('Content-Security-Policy', "frame-src 'self'");
+    // a proxied page that jumps to a bare path would load GameHub inside the frame: explain instead
+    if (req.headers['sec-fetch-dest'] === 'iframe' && !req.path.startsWith('/api')) return res.status(404).type('html').send(framedErrorPage());
+  }
   next();
 });
 

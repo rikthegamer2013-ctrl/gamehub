@@ -570,7 +570,8 @@ export class Renderer3D {
     // flat on the ground, long side along the car
     m.shadow.quaternion.setFromAxisAngle(Y_AXIS, -car.a).multiply(Q_FLAT);
     m.tag.position.set(car.x, y + 52, car.y);
-    m.tag.visible = car !== me && !wrecked;
+    // a tag right next to the camera would fill the screen
+    m.tag.visible = car !== me && !wrecked && this.cam.position.distanceTo(m.tag.position) > 230;
     return y;
   }
 

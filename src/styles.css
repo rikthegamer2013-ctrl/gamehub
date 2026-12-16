@@ -326,3 +326,60 @@ select.lang { width: auto; padding: .3rem .4rem; border-radius: 8px; background:
 .unread { background: var(--accent2); color: #fff; border-radius: 99px; padding: 0 .4rem; font-size: .7rem; font-weight: 700; }
 .add-friend { display: flex; gap: .35rem; margin-top: .5rem; }
 .add-friend input { min-width: 0; font-size: .8rem; padding: .3rem .45rem; }
+/* ================================================================ full screen play */
+body.immersive { overflow: hidden; overscroll-behavior: none; }
+body.immersive .top, body.immersive .foot, body.immersive .game-page aside,
+body.immersive .game-page h1, body.immersive .game-page > div > p, body.immersive .race-help { display: none; }
+body.immersive .race-shell { position: fixed; inset: 0; z-index: 100; margin: 0; background: #000; }
+body.immersive .race-wrap { width: 100%; height: 100%; aspect-ratio: auto; max-height: none; border-radius: 0; }
+body.immersive .game-box { position: fixed; inset: 0; z-index: 100; max-width: none; margin: 0; background: var(--bg, #0f1020); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8rem; padding: 8px; overflow: auto; }
+body.immersive .game-box .canvas-wrap { width: min(96vw, 62vh); }
+body.immersive .game-box .canvas-wrap canvas { width: 100%; height: auto; }
+body.immersive .game-box .ttt-grid { width: min(92vw, 62vh); max-width: none; }
+.exit-full { position: fixed; top: 10px; right: 10px; z-index: 101; }
+
+/* ================================================================ touch sizes
+   --b is one button. It follows the short side of the screen: about 60px on a phone,
+   120-140px on a tablet. Everything else is placed in multiples of it, so nothing overlaps. */
+.touch { --b: clamp(56px, 15.5vmin, 132px); }
+.touch .tbtn { width: var(--b); height: var(--b); font-size: calc(var(--b) * .38); }
+.touch .tbtn span { font-size: max(9px, calc(var(--b) * .12)); text-align: center; }
+/* racer */
+.touch .t-left, .touch .t-right { bottom: 12px; gap: calc(var(--b) * .14); }
+.touch .tbtn.gas { width: calc(var(--b) * 1.35); height: calc(var(--b) * 1.35); }
+.touch .auto { bottom: calc(var(--b) + 22px); font-size: max(13px, calc(var(--b) * .15)); }
+.touch .auto input { width: 1.4em; height: 1.4em; }
+/* football and shooter stick */
+.touch .fb-stick { width: calc(var(--b) * 1.9); height: calc(var(--b) * 1.9); left: 14px; bottom: 14px; }
+.touch .fb-stick .knob { width: calc(var(--b) * .8); height: calc(var(--b) * .8); }
+/* football buttons */
+.touch .fb-buttons { width: calc(var(--b) * 3.2); height: calc(var(--b) * 2.85); }
+.touch .fb-buttons .t-a { right: calc(var(--b) * 1.05); bottom: 0; }
+.touch .fb-buttons .t-b { right: 0; bottom: calc(var(--b) * .92); }
+.touch .fb-buttons .t-c { right: calc(var(--b) * 1.05); bottom: calc(var(--b) * 1.84); }
+.touch .fb-buttons .t-d { right: calc(var(--b) * 2.1); bottom: calc(var(--b) * .92); }
+.touch .fb-buttons .t-s { right: calc(var(--b) * 2.2); bottom: 0; width: calc(var(--b) * .85) !important; height: calc(var(--b) * .85) !important; }
+/* shooter buttons */
+.touch .fps-buttons { width: calc(var(--b) * 3.5); height: calc(var(--b) * 3.2); bottom: 84px; }
+.touch .fps-buttons .fire { width: calc(var(--b) * 1.4); height: calc(var(--b) * 1.4); right: 0; bottom: calc(var(--b) * .5); }
+.touch .fps-buttons .jump { right: calc(var(--b) * 1.5); bottom: 0; }
+.touch .fps-buttons .aim { right: calc(var(--b) * 1.55); bottom: calc(var(--b) * 1.1); }
+.touch .fps-buttons .rel { right: calc(var(--b) * 1.45); bottom: calc(var(--b) * 2.2); }
+.touch .fps-buttons .nade { right: calc(var(--b) * .15); bottom: calc(var(--b) * 2.05); }
+.touch .fps-buttons .swap { right: calc(var(--b) * 2.65); bottom: calc(var(--b) * .5); width: calc(var(--b) * .85); height: calc(var(--b) * .85); }
+
+@media (pointer: coarse) {
+  :root { --tap: clamp(44px, 8.5vmin, 68px); }
+  .rbtn, .race-top .rbtn, .fb-top .rbtn { min-width: var(--tap); height: var(--tap); font-size: calc(var(--tap) * .42); }
+  .btn, .seg button, select.lang { min-height: var(--tap); font-size: clamp(.95rem, 2.3vmin, 1.2rem); }
+  .btn.small, .mini { min-height: calc(var(--tap) * .75); min-width: calc(var(--tap) * .75); font-size: clamp(.85rem, 2vmin, 1.1rem); }
+  .dpad button { width: clamp(64px, 16vmin, 130px); height: clamp(64px, 16vmin, 130px); font-size: clamp(1.4rem, 4vmin, 2.4rem); }
+  .dpad { grid-template-columns: repeat(4, auto); justify-content: center; }
+  .fps-top, .fb-score { font-size: clamp(.85rem, 2.4vmin, 1.3rem); }
+  .fps-health { width: clamp(150px, 30vmin, 270px); font-size: clamp(1.2rem, 3.4vmin, 2rem); }
+  .fps-ammo b { font-size: clamp(1.3rem, 3.8vmin, 2.2rem); }
+}/* camera name takes too much room on small screens; steering needs to be the biggest target */
+@media (pointer: coarse) and (max-width: 1000px) { .vname { display: none; } }
+.touch .t-left .tbtn { width: calc(var(--b) * 1.3); height: calc(var(--b) * 1.3); font-size: calc(var(--b) * .5); }
+.touch .auto { bottom: calc(var(--b) * 1.3 + 22px); }
+@media (pointer: coarse) { .race-top { margin-top: 0; } }

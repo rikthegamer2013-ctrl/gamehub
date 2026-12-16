@@ -3,6 +3,7 @@ import { CHARACTERS, WEAPONS, MODES, MAX_PLAYERS } from './data.js';
 import { MAPS, mapById } from './maps.js';
 import { RaceNet } from '../racer/net.js';
 import FpsView from './FpsView.jsx';
+import { enterNative } from '../../immersive.js';
 
 const MINUTES = [3, 5, 10];
 
@@ -158,6 +159,7 @@ export default function Fps({ onScore, user }) {
           <button
             className="btn primary big"
             onClick={() => {
+              enterNative();
               setCfg({ ...s, online: false, name: user?.name || 'You' });
               setKey((k) => k + 1);
               setScreen('match');

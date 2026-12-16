@@ -479,6 +479,11 @@ Say hi to your friend 👋¦Saluta il tuo amico 👋
 Back to lobby chat¦Torna alla chat generale
 Only you and your friend see these in the site. The site owner can access stored messages.¦Nel sito li vedete solo tu e il tuo amico. Il proprietario del sito può accedere ai messaggi salvati.
 pending¦in attesa
+This page uses something the browser cannot handle. Go back and try another link.¦Questa pagina usa qualcosa che il browser non gestisce. Torna indietro e prova un altro link.
+Exit fullscreen¦Esci dallo schermo intero
+BRAKE¦FRENO
+TURBO¦TURBO
+✕ Exit fullscreen¦✕ Esci dallo schermo intero
 That room is full.¦La stanza è piena.
 That race has already started.¦La gara è già iniziata.
 `;

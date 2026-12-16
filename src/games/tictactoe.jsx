@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useImmersive, enterNative } from '../immersive.js';
 
 const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
 
@@ -34,6 +35,7 @@ export default function TicTacToe({ onScore }) {
   const [level, setLevel] = useState('easy');
   const [points, setPoints] = useState(0);
   const [thinking, setThinking] = useState(false);
+  const [full, toggleFull] = useImmersive(board.some(Boolean));
   const timer = useRef(null);
   const result = winner(board);
   const counted = useRef(false);
@@ -78,6 +80,7 @@ export default function TicTacToe({ onScore }) {
 
   return (
     <div className="game-box">
+      {full && <button className="rbtn exit-full" onClick={toggleFull} title="Exit fullscreen">✕</button>}
       <div className="game-hud">
         <span>Points: <b>{points}</b></span>
         <label className="muted">
@@ -90,7 +93,7 @@ export default function TicTacToe({ onScore }) {
       </div>
       <div className="ttt-grid">
         {board.map((v, i) => (
-          <button key={i} className={`ttt-cell ${v || ''}`} onClick={() => play(i)} aria-label={`Cell ${i + 1}`}>
+          <button key={i} className={`ttt-cell ${v || ''}`} onClick={() => { enterNative(); play(i); }} aria-label={`Cell ${i + 1}`}>
             {v}
           </button>
         ))}

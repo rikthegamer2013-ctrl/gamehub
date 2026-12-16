@@ -3,6 +3,7 @@ import { TEAMS, teamById } from './teams.js';
 import { createCup, playRound, myGame, roundName } from './tournament.js';
 import { RaceNet } from '../racer/net.js';
 import MatchView from './MatchView.jsx';
+import { enterNative } from '../../immersive.js';
 
 const CUP_KEY = 'gh_football_cup_v1';
 const LENGTHS = [[90, '3 min'], [180, '6 min'], [300, '10 min']];
@@ -86,6 +87,7 @@ export default function Football({ onScore, user }) {
   };
 
   const play = (m) => {
+    enterNative();
     setMatch(m);
     setMatchKey((k) => k + 1);
     setScreen('match');

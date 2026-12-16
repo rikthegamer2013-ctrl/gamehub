@@ -3,6 +3,7 @@ import { buildTrack, trackById, pointAt } from './tracks.js';
 import { createCar, cyclePit, CFG, COMPOUNDS, placeOnGrid } from './physics.js';
 import { World } from './world.js';
 import { Renderer3D } from './render3d.js';
+import { useImmersive } from '../../immersive.js';
 import { drawHud, fmtTime } from './hud.js';
 import { Controls } from './input.js';
 import { Sound } from './sound.js';
@@ -37,9 +38,9 @@ export default function RaceView({ cfg, user, net, mpInfo, onExit, onScore }) {
   const [touch, setTouch] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches);
   const [muted, setMuted] = useState(false);
   const [autoGas, setAutoGas] = useState(false);
-  const [isFs, setIsFs] = useState(false);
   const [pitLabel, setPitLabel] = useState('PIT');
   const [error, setError] = useState('');
+  const [full, toggleFull] = useImmersive();
   const touchRef = useRef(touch);
   const autoRef = useRef(autoGas);
   touchRef.current = touch;
@@ -231,8 +232,6 @@ export default function RaceView({ cfg, user, net, mpInfo, onExit, onScore }) {
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(wrap);
-    const onFs = () => setIsFs(!!document.fullscreenElement);
-    document.addEventListener('fullscreenchange', onFs);
     const onVis = () => {
       if (document.hidden && !mp && !st.paused && world.phase === 'race') controls.onPause();
     };
@@ -461,10 +460,8 @@ export default function RaceView({ cfg, user, net, mpInfo, onExit, onScore }) {
       ro.disconnect();
       window.removeEventListener('keydown', onKeyView);
       R3.dispose();
-      document.removeEventListener('fullscreenchange', onFs);
       document.removeEventListener('visibilitychange', onVis);
       offNet?.();
-      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -483,13 +480,6 @@ export default function RaceView({ cfg, user, net, mpInfo, onExit, onScore }) {
     onContextMenu: (e) => e.preventDefault(),
   });
 
-  const toggleFs = () => {
-    const el = wrapRef.current?.parentElement;
-    if (!el) return;
-    if (document.fullscreenElement) document.exitFullscreen();
-    else el.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape').catch(() => {})).catch(() => {});
-  };
-
   return (
     <div className="race-shell">
       <div className="race-wrap" ref={wrapRef}>
@@ -499,8 +489,8 @@ export default function RaceView({ cfg, user, net, mpInfo, onExit, onScore }) {
           {cfg.mode !== 'mp' && <button className="rbtn" onClick={() => g.current.togglePause?.()} title="Pause (Esc)">⏸</button>}
           {cfg.mode === 'mp' && <button className="rbtn" onClick={() => onExit('menu')} title="Leave the race">🚪</button>}
           <button className="rbtn" onClick={() => { g.current.sound?.setMuted(!muted); setMuted(!muted); }} title="Sound (M)">{muted ? '🔇' : '🔊'}</button>
-          <button className="rbtn" onClick={toggleFs} title="Fullscreen">{isFs ? '🗗' : '⛶'}</button>
-          <button className="rbtn" onClick={() => g.current.cycleView?.()} title="Camera (C)">🎥 {viewName}</button>
+          <button className="rbtn" onClick={toggleFull} title={full ? 'Exit fullscreen' : 'Fullscreen'}>{full ? '✕' : '⛶'}</button>
+          <button className="rbtn" onClick={() => g.current.cycleView?.()} title="Camera (C)">🎥 <span className="vname">{viewName}</span></button>
           <button className={`rbtn ${touch ? 'on' : ''}`} onClick={() => setTouch(!touch)} title="Touch controls">👆</button>
           {touch && <button className="rbtn pitbtn" onPointerDown={(e) => { e.preventDefault(); g.current.cyclePit?.(); }}>{pitLabel}</button>}
         </div>

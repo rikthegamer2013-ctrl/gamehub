@@ -3,6 +3,7 @@ import { Game, BTN } from './sim.js';
 import { RemoteGame } from './snapshot.js';
 import { FpsRenderer } from './render.js';
 import { FpsSound } from './sound.js';
+import { useImmersive } from '../../immersive.js';
 import { CHARACTERS, WEAPONS, MODES, TEAM_NAMES, TEAM_COLORS, charById } from './data.js';
 
 const SENS_KEY = 'gh_fps_sens';
@@ -20,6 +21,7 @@ export default function FpsView({ cfg, net, you, onExit, onResult }) {
   const [death, setDeath] = useState(null);
   const [end, setEnd] = useState(null);
   const [error, setError] = useState('');
+  const [full, toggleFull] = useImmersive();
   const [picked, setPicked] = useState(cfg.char);
   const [sens, setSens] = useState(() => Number(localStorage.getItem(SENS_KEY)) || 1);
   const [muted, setMuted] = useState(false);
@@ -323,7 +325,6 @@ export default function FpsView({ cfg, net, you, onExit, onResult }) {
       window.removeEventListener('keyup', onKey);
       window.removeEventListener('blur', blur);
       document.exitPointerLock?.();
-      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
       ro.disconnect();
       sound.close();
       view.dispose();
@@ -350,11 +351,6 @@ export default function FpsView({ cfg, net, you, onExit, onResult }) {
     e.currentTarget.firstChild.style.transform = '';
   };
   const lastLook = useRef(null);
-
-  const fullscreen = () => {
-    if (document.fullscreenElement) document.exitFullscreen();
-    else wrap.current.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape').catch(() => {})).catch(() => {});
-  };
 
   const classPicker = (
     <div className="fps-classes">
@@ -471,7 +467,7 @@ export default function FpsView({ cfg, net, you, onExit, onResult }) {
             </label>
             <div className="row">
               <button className="btn" onClick={() => api.current.mute()}>{muted ? '🔇 Sound off' : '🔊 Sound on'}</button>
-              <button className="btn" onClick={fullscreen}>⛶ Fullscreen</button>
+              <button className="btn" onClick={toggleFull}>{full ? '✕ Exit fullscreen' : '⛶ Fullscreen'}</button>
               <button className="btn" onClick={() => onExit('menu')}>{cfg.online ? 'Leave match' : 'Quit'}</button>
             </div>
           </div>

@@ -5,7 +5,8 @@ const enc = (s) =>
   btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 function normalize(input) {
-  const t = input.trim();
+  // phone keyboards like to add spaces and a final dot
+  const t = input.trim().replace(/\.$/, '');
   if (!t) return '';
   if (/^https?:\/\//i.test(t)) return t;
   if (!/\s/.test(t) && /^[^\s/]+\.[a-z]{2,}(:\d+)?(\/.*)?$/i.test(t)) return 'https://' + t;
@@ -17,6 +18,8 @@ export default function Browser() {
   const [error, setError] = useState('');
   const [input, setInput] = useState('');
   const [src, setSrc] = useState('');
+  const [visit, setVisit] = useState(0); // lets the same address be opened again
+  const [loading, setLoading] = useState(false);
   const [title, setTitle] = useState('');
   const frame = useRef(null);
   const history = useRef([]);
@@ -52,11 +55,14 @@ export default function Browser() {
   const open = (url) => {
     if (!url || !token) return;
     setSrc(`/p/${token}/${enc(url)}`);
+    setVisit((v) => v + 1);
+    setLoading(true);
   };
   const go = (e) => {
     e.preventDefault();
     const url = normalize(input);
     if (!url) return;
+    e.currentTarget.querySelector('input')?.blur(); // close the on-screen keyboard
     setInput(url);
     history.current = [];
     open(url);
@@ -83,16 +89,23 @@ export default function Browser() {
           onChange={(e) => setInput(e.target.value)}
           placeholder="Search or enter a website address"
           spellCheck={false}
+          autoCapitalize="none"
+          autoCorrect="off"
+          autoComplete="off"
+          inputMode="search"
+          enterKeyHint="go"
         />
         <button className="btn primary" disabled={!token}>Go</button>
       </form>
       {error && <p className="error">{error}</p>}
+      {loading && <p className="muted small">Loading…</p>}
       <div className="card viewport">
         {src ? (
           <iframe
             ref={frame}
-            key={src}
+            key={visit}
             src={src}
+            onLoad={() => setLoading(false)}
             title={title || 'Proxy browser'}
             // No iframe "sandbox" attribute on purpose: the server sends the same sandbox as a
             // Content-Security-Policy header on every proxied page (see server/proxy.js), which
