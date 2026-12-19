@@ -24,6 +24,35 @@ export function familyResolve(host, cb) {
   });
 }
 
+// For the Scramjet browser (server/wisp.js) the server only sees host names, not pages, so safe search
+// is forced the way schools do it: these names are looked up as the search engine's "safe" address.
+const SAFE_HOSTS = [
+  [/^(www\.)?google\.[a-z.]+$/, 'forcesafesearch.google.com'],
+  [/^(www\.|m\.)?youtube\.com$|^youtube(i)?\.googleapis\.com$|^(www\.)?youtube-nocookie\.com$/, 'restrictmoderate.youtube.com'],
+  [/^(www\.)?bing\.com$/, 'strict.bing.com'],
+  [/^(www\.|html\.|lite\.|links\.)?duckduckgo\.com$/, 'safe.duckduckgo.com'],
+];
+
+/** One IPv4 address for a host, through the family DNS and safe search; throws for 18+ sites. */
+export function wispResolve(hostname) {
+  const host = String(hostname).toLowerCase().replace(/\.$/, '');
+  const safe = SAFE_HOSTS.find(([re]) => re.test(host));
+  return new Promise((resolve, reject) => {
+    familyResolve(safe ? safe[1] : host, (err, addrs) => {
+      if (err) return reject(err);
+      if (!addrs?.length) return reject(new Error('address not resolved'));
+      resolve(addrs[0]);
+    });
+  });
+}
+
+/** true if the family DNS or the name list blocks this host */
+export function isBlockedHost(hostname) {
+  return new Promise((resolve) =>
+    familyResolve(String(hostname).toLowerCase(), (err) => resolve(!!err && err.message === BLOCKED_MSG)),
+  );
+}
+
 const SAFE = [
   [/(^|\.)google\.[a-z.]+$/, '/search', 'safe', 'active'],
   [/(^|\.)bing\.com$/, '/', 'adlt', 'strict'],

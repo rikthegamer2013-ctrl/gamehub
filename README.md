@@ -68,6 +68,18 @@ Simplified compared with a full football game: no substitutions, cards, advantag
 Controls: WASD, mouse, click fire, right-click zoom, Space jump, R reload, 1/2/Q swap, G grenade, Tab scores, Esc menu. Touch and gamepad also work.
 
 The server decides hits and movement. It still cannot stop aim assistance programs, and it sends every player's position to all clients, so a modified client could see through walls.
+
+## Chess
+
+`src/games/chess/`: against the computer (Easy, Medium, Hard), 2 players on one device, or online (quick match, private room with a 5-letter code, draw offers, resign, rematch with colors swapped).
+
+- `engine.js` has the full rules: castling, en passant, promotion, check, checkmate, stalemate, the 50-move rule, threefold repetition and insufficient material. It gives the correct move counts on the standard "perft" test positions.
+- `ai.js` is the computer player (alpha-beta search). `ai.worker.js` runs it in the background so the page doesn't freeze. Hard thinks for up to 2 seconds a move.
+- `Chess.jsx` holds the board and menus. `server/chess.js` runs online games and checks every move with the same `engine.js`, so moves can't be faked.
+
+Leaderboard points come only from beating the computer: Easy 10, Medium 25, Hard 60 (a draw gives a few). Online games give no points, because two accounts could play each other to farm them.
+Leaving an online game in progress counts as a loss.
+
 ## Languages
 
 The site follows the visitor's browser language and has a menu to change it. English is the source, Italian is written by hand in `src/i18n/it.js`. Other languages are translated once by your AI key (`server/i18n.js`) and cached in `data/i18n/`. When you add new on-screen text, add it to `it.js` too.
@@ -77,7 +89,13 @@ The site follows the visitor's browser language and has a menu to change it. Eng
 - **Data** lives in `data/db.json` (users, sessions, chat, scores). Passwords are stored as scrypt hashes. Back this file up.
 - **No email means no password reset.** If someone forgets their password you'd have to delete their entry from `db.json`.
 - **AI**: the key stays on the server (`.env`), never in the browser. Change the model with `AI_MODEL`.
-- **18+ filter** (`server/filter.js`): adult sites are blocked through Cloudflare's family DNS and search is forced into safe mode. No filter catches everything.
-- **Proxy browser**: pages are fetched by the server, so websites see the server's IP. It blocks internal/private addresses and runs proxied pages in a sandbox. It works best on simple sites; heavy web apps, video streaming and logins often don't work. It is not a real VPN and does not hide users from whoever runs the server.
+- **18+ filter** (`server/filter.js`): adult sites are blocked through Cloudflare's family DNS. Google, Bing and DuckDuckGo are sent to their safe-search addresses and YouTube to Restricted Mode, the way school networks do it. No filter catches everything.
+- **Browser** (`src/scramjet.js`, `server/wisp.js`): uses [Scramjet](https://github.com/MercuryWorkshop/scramjet). A service worker in the visitor's browser catches the page's requests and rewrites the page, and the traffic goes, encrypted, through the server's `/wisp/` tunnel, so websites see the server's IP. The tunnel only works for logged-in users, looks up every site through the 18+ filter, refuses bare IP addresses and home-network addresses, and only allows web ports. YouTube is always asked for its mobile site, because the desktop player freezes inside Scramjet. Google search often asks "I'm not a robot"; DuckDuckGo is the default.
+  - The page (`src/pages/Browser.jsx`) works like a normal browser: up to 6 tabs with titles and site icons, Back/Forward/Reload/Stop/Home, an address bar that takes a link or a search, a loading bar, shortcut tiles on the new-tab page, and a fullscreen button. On phones the Home and Forward buttons are hidden to make room.
+  - Where Scramjet can't run (plain `http://` address, old browser) or the visitor presses "Use simple mode", the old proxy (`server/proxy.js`) is used: pages are fetched and rewritten by the server and shown in a sandbox. It only suits simple sites.
+  - Proxied pages run on GameHub's own address. A site that broke out of Scramjet could act as the logged-in user here (it can't read the login cookie). That is how all Scramjet sites work.
+  - It is not a real VPN and does not hide users from whoever runs the server.
+  - **License**: Scramjet and its parts are AGPL-3.0, so the site's source code must be available to its users. The footer links to the GitHub repository, which therefore has to be public.
+  - `WISP_DEBUG=1` in `.env` shows refused tunnel connections in the server window. `PROXY_BROWSER=off` turns the whole browser off.
 - **Hosting**: use a host that runs Node (Render, Railway, Fly.io, a VPS). Set `SECURE_COOKIES=1` when using HTTPS. Persistent disk is needed so `data/` survives restarts.
 - The storage is a JSON file, fine for a small community. Move to SQLite/Postgres if it grows.

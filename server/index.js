@@ -18,6 +18,9 @@ const { attachFootball } = await import('./football.js');
 const { attachFps } = await import('./fps.js');
 const { i18nRouter } = await import('./i18n.js');
 const { proxyRouter, proxyTokenRouter, framedErrorPage } = await import('./proxy.js');
+const { attachWisp } = await import('./wisp.js');
+const { attachChess } = await import('./chess.js');
+const { isBlockedHost } = await import('./filter.js');
 
 const app = express();
 app.disable('x-powered-by');
@@ -40,6 +43,20 @@ app.use((req, res, next) => {
 // Proxied pages (token in URL, no cookies needed)
 const proxyOff = process.env.PROXY_BROWSER === 'off';
 if (!proxyOff) app.use('/p', proxyRouter);
+
+// Scramjet browser files (the tunnel itself is server/wisp.js)
+if (!proxyOff) {
+  const root = path.resolve(import.meta.dirname, '..');
+  const mod = (p) => path.join(root, 'node_modules', '@mercuryworkshop', p);
+  const files = { setHeaders: (res) => res.set('Cache-Control', 'no-cache') };
+  app.use('/scramjet', express.static(mod('scramjet/dist'), files));
+  app.use('/controller', express.static(mod('scramjet-controller/dist'), files));
+  app.use('/epoxy', express.static(mod('epoxy-transport/dist'), files));
+  app.get('/sw.js', (_req, res) => {
+    res.set('Cache-Control', 'no-cache');
+    res.sendFile(path.join(import.meta.dirname, 'static', 'sw.js'));
+  });
+}
 
 // API
 const api = express.Router();
@@ -65,6 +82,11 @@ api.use('/ai', aiRouter);
 api.use('/i18n', i18nRouter);
 if (proxyOff) api.use('/proxy', (_req, res) => res.status(403).json({ error: 'The browser is switched off on this site.' }));
 else api.use('/proxy', proxyTokenRouter);
+// lets the browser say "18+ sites are blocked" instead of a plain error
+api.get('/proxy/blocked', requireAuth, async (req, res) => {
+  const host = String(req.query.host || '').slice(0, 253);
+  res.json({ blocked: !!host && (await isBlockedHost(host)) });
+});
 
 const GAME_RE = /^[a-z0-9-]{1,30}$/;
 api.get('/scores/:game', (req, res) => {
@@ -96,7 +118,7 @@ app.use('/api', api);
 const dist = path.resolve('dist');
 if (fs.existsSync(dist)) {
   app.use(express.static(dist));
-  app.get(/^\/(?!api|p\/|ws).*/, (_req, res) => res.sendFile(path.join(dist, 'index.html')));
+  app.get(/^\/(?!api|p\/|ws|wisp|~\/|scramjet\/|controller\/|epoxy\/).*/, (_req, res) => res.sendFile(path.join(dist, 'index.html')));
 }
 
 const server = http.createServer(app);
@@ -104,6 +126,8 @@ attachChat(server);
 attachRace(server);
 attachFootball(server);
 attachFps(server);
+attachChess(server);
+if (!proxyOff) attachWisp(server);
 
 const port = Number(process.env.PORT) || 3001;
 server.listen(port, () => {

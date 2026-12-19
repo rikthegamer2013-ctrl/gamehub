@@ -69,7 +69,10 @@ export default function App() {
         <a className="btn small" href="#/account">{user ? `👤 ${user.name}` : 'Log in'}</a>
       </header>
       <main>{page}</main>
-      <footer className="foot muted small">GameHub · built with React</footer>
+      <footer className="foot muted small">
+        GameHub · built with React · Browser: Scramjet (AGPL-3.0) ·{' '}
+        <a href="https://github.com/rikthegamer2013-ctrl/gamehub" target="_blank" rel="noreferrer">Source code</a>
+      </footer>
     </>
   );
 }

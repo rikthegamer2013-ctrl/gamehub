@@ -135,7 +135,7 @@ export function attachRace(server) {
   server.on('upgrade', (req, socket, head) => {
     const url = new URL(req.url, 'http://x');
     if (url.pathname === '/ws') return; // chat handles it
-    if (url.pathname === '/ws/football' || url.pathname === '/ws/fps') return; // handled by their own modules
+    if (url.pathname === '/ws/football' || url.pathname === '/ws/fps' || url.pathname === '/ws/chess' || url.pathname === '/wisp/') return; // handled by their own modules
     if (url.pathname !== '/ws/race') return socket.destroy();
     const origin = req.headers.origin;
     if (origin) {

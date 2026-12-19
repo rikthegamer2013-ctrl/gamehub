@@ -14,6 +14,8 @@ the AI¦l'IA
 chat¦la chat
 Log in¦Accedi
 GameHub · built with React¦GameHub · creato con React
+GameHub · built with React · Browser: Scramjet (AGPL-3.0) ·¦GameHub · creato con React · Browser: Scramjet (AGPL-3.0) ·
+Source code¦Codice sorgente
 Create account¦Crea account
 Username¦Nome utente
 Password¦Password
@@ -400,6 +402,94 @@ Proxy browser¦Browser proxy
 🌐 Private browser¦🌐 Browser privato
 Type a search or a website address above. Pages load through this server, so sites see the server's address instead of yours.¦Scrivi una ricerca o un indirizzo. Le pagine passano dal server, quindi i siti vedono l'indirizzo del server e non il tuo.
 Works best on simple sites. Heavy apps, video streaming and sites that require login may not work.¦Funziona meglio con siti semplici. App pesanti, streaming video e siti con accesso potrebbero non funzionare.
+Forward¦Avanti
+New tab¦Nuova scheda
+Close tab¦Chiudi scheda
+Stop¦Interrompi
+Home¦Home
+Fullscreen¦Schermo intero
+GameHub Browser¦GameHub Browser
+Pages load through this server, so sites see its address instead of yours. Logins, video and heavy sites may still not work everywhere. 18+ sites are blocked.¦Le pagine passano dal server, quindi i siti vedono il suo indirizzo e non il tuo. Accessi, video e siti pesanti potrebbero non funzionare ovunque. I siti per adulti sono bloccati.
+Chess¦Scacchi
+Play the computer (3 levels), a friend on the same device, or online.¦Gioca contro il computer (3 livelli), con un amico sullo stesso dispositivo o online.
+🤖 Vs computer¦🤖 Contro il computer
+Easy¦Facile
+Medium¦Medio
+Hard¦Difficile
+⬜ White¦⬜ Bianco
+⬛ Black¦⬛ Nero
+🎲 Random¦🎲 A caso
+Play¦Gioca
+Wins earn leaderboard points: Easy 10, Medium 25, Hard 60.¦Le vittorie danno punti in classifica: Facile 10, Medio 25, Difficile 60.
+👥 2 players¦👥 2 giocatori
+Take turns on this device.¦Giocate a turno su questo dispositivo.
+🌍 Online¦🌍 Online
+Quick match¦Partita veloce
+Create private room¦Crea stanza privata
+Room code¦Codice stanza
+Join with a code¦Entra con un codice
+to play against other people.¦per giocare contro altre persone.
+Promote to¦Promuovi a
+Cancel¦Annulla
+No moves yet¦Ancora nessuna mossa
+Checkmate¦Scacco matto
+Stalemate¦Stallo
+50-move rule¦Regola delle 50 mosse
+Same position three times¦Stessa posizione tre volte
+Not enough pieces to win¦Pezzi insufficienti per vincere
+Resigned¦Abbandono
+Draw agreed¦Patta concordata
+Opponent left¦L'avversario è uscito
+You win! 🎉¦Hai vinto! 🎉
+You lose.¦Hai perso.
+White wins¦Vince il Bianco
+Black wins¦Vince il Nero
+Draw¦Patta
+Computer is thinking…¦Il computer sta pensando…
+Your move¦Tocca a te
+White to move¦Muove il Bianco
+Black to move¦Muove il Nero
+Check!¦Scacco!
+Vs computer¦Contro il computer
+You play White¦Giochi col Bianco
+You play Black¦Giochi col Nero
+2 players on this device¦2 giocatori su questo dispositivo
+↶ Undo¦↶ Annulla mossa
+⇅ Flip board¦⇅ Gira scacchiera
+New game¦Nuova partita
+Menu¦Menu
+Connecting…¦Connessione…
+Could not connect to the server.¦Impossibile connettersi al server.
+Waiting for an opponent…¦In attesa di un avversario…
+is thinking…¦sta pensando…
+Room code:¦Codice stanza:
+Send this code to a friend. They pick Online → Join with a code.¦Manda questo codice a un amico. Lui sceglie Online → Entra con un codice.
+Waiting for someone to join…¦In attesa che qualcuno entri…
+offers a draw.¦propone la patta.
+Accept¦Accetta
+Decline¦Rifiuta
+Draw offered¦Patta proposta
+½ Offer draw¦½ Proponi patta
+🏳 Resign¦🏳 Abbandona
+Waiting for rematch…¦In attesa della rivincita…
+Accept rematch¦Accetta la rivincita
+Rematch¦Rivincita
+Leave¦Esci
+Resign this game?¦Abbandonare la partita?
+That move is not allowed.¦Quella mossa non è consentita.
+No room with that code.¦Nessuna stanza con quel codice.
+That room is full.¦Quella stanza è piena.
+{} · {}¦{} · {}
+{} is thinking…¦{} sta pensando…
+Room¦Stanza
+(private)¦(privata)
+Waiting for a new opponent in room¦In attesa di un nuovo avversario nella stanza
+Pages not working? Use simple mode¦Le pagine non funzionano? Usa la modalità semplice
+Use full mode¦Usa la modalità completa
+Browser¦Browser
+Starting the browser…¦Avvio del browser…
+Logins, video and heavy sites may still not work everywhere. 18+ sites are blocked.¦Accessi, video e siti pesanti potrebbero non funzionare ovunque. I siti per adulti sono bloccati.
+Simple mode: works best on simple sites. 18+ sites are blocked.¦Modalità semplice: funziona meglio con siti semplici. I siti per adulti sono bloccati.
 connecting¦connessione…
 online¦online
 offline¦offline

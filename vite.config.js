@@ -11,6 +11,11 @@ export default defineConfig({
       '/api': API,
       '/p': API,
       '/ws': { target: API, ws: true },
+      '/wisp': { target: API, ws: true },
+      '/scramjet': API,
+      '/controller': API,
+      '/epoxy': API,
+      '/sw.js': API,
     },
   },
 });
