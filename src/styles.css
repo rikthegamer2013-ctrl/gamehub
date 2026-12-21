@@ -480,3 +480,5 @@ body.immersive .cb-side { max-width: 380px; max-height: calc(100dvh - 24px); ove
   body.immersive .cb-side { width: min(96vw, 640px); max-width: none; max-height: none; flex: none; padding-top: 0; }
   body.immersive .cb-moves { max-height: 16vh; }
 }
+
+.game-loading { display: flex; flex-direction: column; align-items: flex-start; gap: .7rem; min-height: 160px; justify-content: center; }

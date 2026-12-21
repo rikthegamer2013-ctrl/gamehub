@@ -1,12 +1,15 @@
 // To add a game: create src/games/yourgame.jsx (default-export a React component
 // that receives `onScore(number)` and `user` props), then add one line below.
 // Set wide: true for games that need the full page width.
+// Big games are loaded only when someone opens them (lazy), so the home page stays small.
+import { lazy } from 'react';
 import Snake from './snake.jsx';
 import TicTacToe from './tictactoe.jsx';
-import Racer from './racer/Racer.jsx';
-import Football from './football/Football.jsx';
-import Fps from './fps/Fps.jsx';
-import Chess from './chess/Chess.jsx';
+
+const Racer = lazy(() => import('./racer/Racer.jsx'));
+const Football = lazy(() => import('./football/Football.jsx'));
+const Fps = lazy(() => import('./fps/Fps.jsx'));
+const Chess = lazy(() => import('./chess/Chess.jsx'));
 
 export const games = [
   { id: 'fps', title: 'Arena Five', emoji: '🎯', color: '#7c5cff', desc: 'First-person shooter: 5 characters, free-for-all and team deathmatch.', wide: true, Component: Fps },

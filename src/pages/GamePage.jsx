@@ -1,6 +1,27 @@
-import { useEffect, useState } from 'react';
+import { Component, Suspense, useEffect, useState } from 'react';
 import { games } from '../games/index.js';
 import { api } from '../api.js';
+
+// If a game's file can't be downloaded (bad connection, or the site was updated meanwhile),
+// show a message with a reload button instead of a blank page.
+class GameError extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { failed: false };
+  }
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div className="card game-loading">
+        <p>Couldn't load the game. Check your connection and try again.</p>
+        <button className="btn primary" onClick={() => location.reload()}>Try again</button>
+      </div>
+    );
+  }
+}
 
 export default function GamePage({ id, user }) {
   const game = games.find((g) => g.id === id);
@@ -40,7 +61,11 @@ export default function GamePage({ id, user }) {
       <div>
         <h1>{game.emoji} {game.title}</h1>
         <p className="muted">{game.desc}</p>
-        <Game key={id} onScore={onScore} user={user} />
+        <GameError key={id}>
+          <Suspense fallback={<div className="card game-loading"><p className="muted">Loading the game…</p></div>}>
+            <Game onScore={onScore} user={user} />
+          </Suspense>
+        </GameError>
         {saved && <p className="muted small">{saved}</p>}
       </div>
       <aside className="card">

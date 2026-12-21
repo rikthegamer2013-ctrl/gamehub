@@ -21,6 +21,7 @@ const { proxyRouter, proxyTokenRouter, framedErrorPage } = await import('./proxy
 const { attachWisp } = await import('./wisp.js');
 const { attachChess } = await import('./chess.js');
 const { isBlockedHost } = await import('./filter.js');
+const { compressedStatic, IMMUTABLE } = await import('./compress.js');
 
 const app = express();
 app.disable('x-powered-by');
@@ -49,9 +50,10 @@ if (!proxyOff) {
   const root = path.resolve(import.meta.dirname, '..');
   const mod = (p) => path.join(root, 'node_modules', '@mercuryworkshop', p);
   const files = { setHeaders: (res) => res.set('Cache-Control', 'no-cache') };
-  app.use('/scramjet', express.static(mod('scramjet/dist'), files));
-  app.use('/controller', express.static(mod('scramjet-controller/dist'), files));
-  app.use('/epoxy', express.static(mod('epoxy-transport/dist'), files));
+  const noCache = () => 'no-cache'; // browsers re-check these, and get "not changed" if they are the same
+  for (const [url, dir] of [['/scramjet', 'scramjet/dist'], ['/controller', 'scramjet-controller/dist'], ['/epoxy', 'epoxy-transport/dist']]) {
+    app.use(url, compressedStatic(mod(dir), noCache), express.static(mod(dir), files));
+  }
   app.get('/sw.js', (_req, res) => {
     res.set('Cache-Control', 'no-cache');
     res.sendFile(path.join(import.meta.dirname, 'static', 'sw.js'));
@@ -117,7 +119,10 @@ app.use('/api', api);
 // Built frontend (after `npm run build`)
 const dist = path.resolve('dist');
 if (fs.existsSync(dist)) {
-  app.use(express.static(dist));
+  // files in dist/assets have a hash in their name, so a changed file gets a new name: browsers can keep them
+  const distCache = (rel) => (rel.replace(/\\/g, '/').startsWith('/assets/') ? IMMUTABLE : 'no-cache');
+  app.use(compressedStatic(dist, distCache));
+  app.use(express.static(dist, { setHeaders: (res, file) => res.set('Cache-Control', distCache('/' + path.relative(dist, file))) }));
   app.get(/^\/(?!api|p\/|ws|wisp|~\/|scramjet\/|controller\/|epoxy\/).*/, (_req, res) => res.sendFile(path.join(dist, 'index.html')));
 }
 

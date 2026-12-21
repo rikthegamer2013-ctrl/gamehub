@@ -479,6 +479,9 @@ Resign this game?¦Abbandonare la partita?
 That move is not allowed.¦Quella mossa non è consentita.
 No room with that code.¦Nessuna stanza con quel codice.
 That room is full.¦Quella stanza è piena.
+Loading the game…¦Caricamento del gioco…
+Couldn't load the game. Check your connection and try again.¦Impossibile caricare il gioco. Controlla la connessione e riprova.
+Try again¦Riprova
 {} · {}¦{} · {}
 {} is thinking…¦{} sta pensando…
 Room¦Stanza
