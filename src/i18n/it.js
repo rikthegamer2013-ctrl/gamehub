@@ -482,6 +482,11 @@ That room is full.¦Quella stanza è piena.
 Loading the game…¦Caricamento del gioco…
 Couldn't load the game. Check your connection and try again.¦Impossibile caricare il gioco. Controlla la connessione e riprova.
 Try again¦Riprova
+🛡️ Block ads and trackers¦🛡️ Blocca pubblicità e tracciamento
+Pages load faster. Turn off if a site won't work.¦Le pagine si caricano più in fretta. Disattivalo se un sito non funziona.
+⚡ Light mode¦⚡ Modalità leggera
+Asks sites for their mobile version, which is much faster on tablets. Applies to pages you open next.¦Chiede ai siti la versione per cellulare, molto più veloce sui tablet. Vale per le pagine che apri dopo.
+Ads and trackers blocked¦Pubblicità e tracciamento bloccati
 {} · {}¦{} · {}
 {} is thinking…¦{} sta pensando…
 Room¦Stanza

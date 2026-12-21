@@ -22,6 +22,7 @@ const { attachWisp } = await import('./wisp.js');
 const { attachChess } = await import('./chess.js');
 const { isBlockedHost } = await import('./filter.js');
 const { compressedStatic, IMMUTABLE } = await import('./compress.js');
+const { startAdblock, adblockList } = await import('./adblock.js');
 
 const app = express();
 app.disable('x-powered-by');
@@ -58,6 +59,8 @@ if (!proxyOff) {
     res.set('Cache-Control', 'no-cache');
     res.sendFile(path.join(import.meta.dirname, 'static', 'sw.js'));
   });
+  startAdblock();
+  app.get('/adblock.txt', adblockList);
 }
 
 // API

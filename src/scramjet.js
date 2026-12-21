@@ -50,11 +50,28 @@ async function start() {
     serviceworker: sw,
     transport,
     config: { prefix: PREFIX },
-    // source maps keep a second copy of every script; on big sites (YouTube) that runs out of memory
-    scramjetConfig: { flags: { sourcemaps: false } },
+    // source maps keep a second copy of every script; on big sites (YouTube) that runs out of memory.
+    // The debug options are off too: they add work to every script, which phones feel most.
+    scramjetConfig: { flags: { sourcemaps: false, captureErrors: false, debugTrampolines: false, debugSourceURL: false, rewriterLogs: false } },
   });
   await controller.wait();
+  warmUp(transport);
+  sw.postMessage({ type: 'gh-adblock', on: adblockOn() }); // the worker may have been reset
   return controller;
+}
+
+// Starting the encryption engine takes almost a second on a phone. Start it now, while the visitor
+// is still typing, instead of on the first page. init() is wrapped so it can only run once.
+function warmUp(transport) {
+  if (typeof transport.init !== 'function') return;
+  const realInit = transport.init.bind(transport);
+  let starting = null;
+  transport.init = () =>
+    (starting ??= realInit().catch((e) => {
+      starting = null; // let the next page try again
+      throw e;
+    }));
+  transport.init().catch(() => {});
 }
 
 /** The Scramjet controller, or null if this browser can't run it. */
@@ -92,10 +109,45 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const MOBILE_UA =
   'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
 
-/** Adds GameHub's tweaks to a Scramjet frame: friendly error pages and mobile YouTube. */
+// ------------------------------------------------------------------ settings
+// Light mode: ask every site for its mobile version, which has far less code to rewrite and run.
+// Phones already get mobile sites; this matters for tablets, which Chrome presents as desktops.
+// On by default on touch screens, off on computers.
+const LITE_KEY = 'gh_browser_lite';
+const ADBLOCK_KEY = 'gh_browser_adblock';
+const touchScreen = () => window.matchMedia?.('(pointer: coarse)').matches === true;
+const readFlag = (key, fallback) => {
+  try {
+    const v = localStorage.getItem(key);
+    return v === null ? fallback : v === '1';
+  } catch {
+    return fallback;
+  }
+};
+const writeFlag = (key, on) => {
+  try {
+    localStorage.setItem(key, on ? '1' : '0');
+  } catch {}
+};
+
+export const liteMode = () => readFlag(LITE_KEY, touchScreen());
+export const setLiteMode = (on) => writeFlag(LITE_KEY, on);
+
+export const adblockOn = () => readFlag(ADBLOCK_KEY, true);
+/** Turns ad and tracker blocking on or off (the blocking happens in the service worker). */
+export function setAdblock(on) {
+  writeFlag(ADBLOCK_KEY, on);
+  navigator.serviceWorker?.ready.then((r) => r.active?.postMessage({ type: 'gh-adblock', on })).catch(() => {});
+}
+
+const phoneAgent = () => /Mobile|iPhone|iPod/i.test(navigator.userAgent);
+
+/** Adds GameHub's tweaks to a Scramjet frame: friendly error pages and mobile sites. */
 export function setupFrame(frame) {
   window.$scramjet.Tap.tap(frame.hooks.fetch.request, (_ctx, props) => {
-    if (!/(^|\.)youtube\.com$/i.test(props.url?.hostname || '')) return;
+    const youtube = /(^|\.)youtube\.com$/i.test(props.url?.hostname || '');
+    // phones already ask for mobile sites with their own User-Agent (only YouTube is forced always)
+    if (!youtube && (phoneAgent() || !liteMode())) return;
     const headers = (props.init.headers || []).filter(([k]) => !/^(user-agent|sec-ch-ua.*)$/i.test(k));
     headers.push(['User-Agent', MOBILE_UA], ['Sec-CH-UA-Mobile', '?1']);
     props.init.headers = headers;

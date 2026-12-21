@@ -1,6 +1,6 @@
 ﻿import { useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
-import { getScramjet, frameUrl, setupFrame } from '../scramjet.js';
+import { getScramjet, frameUrl, setupFrame, liteMode, setLiteMode, adblockOn, setAdblock } from '../scramjet.js';
 import { enterNative } from '../immersive.js';
 
 const MAX_TABS = 6;
@@ -64,6 +64,9 @@ export default function Browser() {
   const [draft, setDraft] = useState(null); // text in the address bar while typing
   const [homeQuery, setHomeQuery] = useState('');
   const [bfull, setBfull] = useState(false);
+  const [blockAds, setBlockAds] = useState(adblockOn);
+  const [lite, setLite] = useState(liteMode);
+  const [blocked, setBlocked] = useState(0);
   const ctrl = useRef(null); // Scramjet controller
   const engineRef = useRef('loading');
   const store = useRef(new Map()); // tab id -> { el, frame, pending, hist, ref }
@@ -144,6 +147,26 @@ export default function Browser() {
     }, 1000);
     return () => clearInterval(id);
   }, [full, tabs]);
+
+  // the service worker reports blocked ads and trackers
+  useEffect(() => {
+    const sw = navigator.serviceWorker;
+    if (!sw) return;
+    const onMsg = (e) => {
+      if (e.data?.type === 'gh-blocked' && Number.isFinite(e.data.add)) setBlocked((n) => n + e.data.add);
+    };
+    sw.addEventListener('message', onMsg);
+    return () => sw.removeEventListener('message', onMsg);
+  }, []);
+
+  const toggleAds = () => {
+    setAdblock(!blockAds);
+    setBlockAds(!blockAds);
+  };
+  const toggleLite = () => {
+    setLiteMode(!lite);
+    setLite(!lite);
+  };
 
   // simple browser: the proxied page reports where it is
   useEffect(() => {
@@ -283,6 +306,9 @@ export default function Browser() {
             disabled={!ready}
           />
         </label>
+        {full && blockAds && blocked > 0 && (
+          <span className="b-shield" title="Ads and trackers blocked">🛡️ {blocked > 999 ? '999+' : blocked}</span>
+        )}
         <button type="button" className="b-ico" onClick={toggleFull} title={bfull ? 'Exit fullscreen' : 'Fullscreen'}>{bfull ? '✕' : '⛶'}</button>
         {tab.loading && !tab.home && <span className="b-progress" />}
       </form>
@@ -350,6 +376,24 @@ export default function Browser() {
                   ? 'Pages load through this server, so sites see its address instead of yours. Logins, video and heavy sites may still not work everywhere. 18+ sites are blocked.'
                   : 'Simple mode: works best on simple sites. 18+ sites are blocked.'}
             </p>
+            {engine === 'full' && (
+              <div className="b-opts">
+                <label className="b-switch">
+                  <input type="checkbox" checked={blockAds} onChange={toggleAds} />
+                  <span>
+                    <b>🛡️ Block ads and trackers</b>
+                    <small className="muted">Pages load faster. Turn off if a site won't work.</small>
+                  </span>
+                </label>
+                <label className="b-switch">
+                  <input type="checkbox" checked={lite} onChange={toggleLite} />
+                  <span>
+                    <b>⚡ Light mode</b>
+                    <small className="muted">Asks sites for their mobile version, which is much faster on tablets. Applies to pages you open next.</small>
+                  </span>
+                </label>
+              </div>
+            )}
             {engine === 'full' && (
               <button className="btn small" onClick={() => switchEngine(true)}>Pages not working? Use simple mode</button>
             )}
