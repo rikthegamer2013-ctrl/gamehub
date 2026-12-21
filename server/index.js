@@ -22,6 +22,7 @@ const { attachWisp } = await import('./wisp.js');
 const { attachChess } = await import('./chess.js');
 const { isBlockedHost } = await import('./filter.js');
 const { compressedStatic, IMMUTABLE } = await import('./compress.js');
+const { fixedScramjet } = await import('./scramjet-fix.js');
 const { startAdblock, adblockList } = await import('./adblock.js');
 
 const app = express();
@@ -52,6 +53,7 @@ if (!proxyOff) {
   const mod = (p) => path.join(root, 'node_modules', '@mercuryworkshop', p);
   const files = { setHeaders: (res) => res.set('Cache-Control', 'no-cache') };
   const noCache = () => 'no-cache'; // browsers re-check these, and get "not changed" if they are the same
+  app.get('/scramjet/scramjet.js', fixedScramjet(path.join(mod('scramjet/dist'), 'scramjet.js'))); // see scramjet-fix.js
   for (const [url, dir] of [['/scramjet', 'scramjet/dist'], ['/controller', 'scramjet-controller/dist'], ['/epoxy', 'epoxy-transport/dist']]) {
     app.use(url, compressedStatic(mod(dir), noCache), express.static(mod(dir), files));
   }
