@@ -15,6 +15,7 @@
     "@mercuryworkshop/scramjet-controller": "0.1.0",
     "@mercuryworkshop/wisp-js": "0.5.4",
     "express": "^4.21.2",
+    "katex": "^0.19.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "three": "^0.187.0",

@@ -487,6 +487,29 @@ Pages load faster. Turn off if a site won't work.¦Le pagine si caricano più in
 ⚡ Light mode¦⚡ Modalità leggera
 Asks sites for their mobile version, which is much faster on tablets. Applies to pages you open next.¦Chiede ai siti la versione per cellulare, molto più veloce sui tablet. Vale per le pagine che apri dopo.
 Ads and trackers blocked¦Pubblicità e tracciamento bloccati
+You can attach a file with 📎 or take a photo with 📷. They are sent to the AI company, so don't send private things.¦Puoi allegare un file con 📎 o scattare una foto con 📷. Vengono inviati all'azienda dell'IA, quindi non mandare cose private.
+Close¦Chiudi
+Remove¦Rimuovi
+Attach a file¦Allega un file
+Take a photo¦Scatta una foto
+Take the photo¦Scatta
+Uploading…¦Caricamento…
+The AI can't read this type of file.¦L'IA non può leggere questo tipo di file.
+Up to 5 files per message.¦Massimo 5 file per messaggio.
+That file is too big (14 MB at most).¦Il file è troppo grande (massimo 14 MB).
+That file is empty.¦Il file è vuoto.
+The AI couldn't open that file. Try another format.¦L'IA non è riuscita ad aprire il file. Prova un altro formato.
+Couldn't read that file.¦Impossibile leggere il file.
+Too many files. Try again in a few minutes.¦Troppi file. Riprova tra qualche minuto.
+That is too big to send.¦È troppo grande da inviare.
+The camera is blocked. Allow it for this site in your browser settings, or use the button below.¦La fotocamera è bloccata. Consentila per questo sito nelle impostazioni del browser, oppure usa il pulsante qui sotto.
+No camera found, or another app is using it.¦Nessuna fotocamera trovata, oppure la sta usando un'altra app.
+Open the camera app¦Apri la fotocamera
+🔄 Flip¦🔄 Gira
+Send a GIF¦Invia una GIF
+Search GIFs…¦Cerca GIF…
+No GIFs found.¦Nessuna GIF trovata.
+Couldn't load GIFs right now.¦Impossibile caricare le GIF in questo momento.
 {} · {}¦{} · {}
 {} is thinking…¦{} sta pensando…
 Room¦Stanza

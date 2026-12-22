@@ -70,7 +70,7 @@ export default function App() {
       </header>
       <main>{page}</main>
       <footer className="foot muted small">
-        GameHub · built with React · Browser: Scramjet (AGPL-3.0) ·{' '}
+        GameHub · built with React · Browser: Scramjet (AGPL-3.0) · Emoji: Noto by Google (CC BY 4.0) ·{' '}
         <a href="https://github.com/rikthegamer2013-ctrl/gamehub" target="_blank" rel="noreferrer">Source code</a>
       </footer>
     </>

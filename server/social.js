@@ -1,6 +1,7 @@
 // Friends, blocking and direct messages. You can only message someone after both of you agreed.
 import crypto from 'node:crypto';
 import { db, save, userKey } from './db.js';
+import { readMessage } from './message.js';
 
 const MAX_FRIENDS = 200;
 const MAX_PENDING = 50;
@@ -104,11 +105,11 @@ export function handleSocial(user, m, send, limited) {
     save();
     send(user, { type: 'dmhistory', with: nameOf(target), messages: (db.dms[id] || []).slice(-100) });
     refresh(me);
-  } else if (m.type === 'dm' && typeof m.text === 'string') {
+  } else if (m.type === 'dm') {
     if (limited('dm:' + me, 5, 5000)) return fail('You are sending too fast.');
-    const text = m.text.replace(/\s+/g, ' ').trim().slice(0, 300);
-    if (!text) return;
-    const msg = { id: crypto.randomUUID(), user, text, ts: Date.now() };
+    const body = readMessage(m);
+    if (!body) return;
+    const msg = { id: crypto.randomUUID(), user, ...body, ts: Date.now() };
     const list = (db.dms[id] ??= []);
     list.push(msg);
     if (list.length > KEEP) list.splice(0, list.length - KEEP);

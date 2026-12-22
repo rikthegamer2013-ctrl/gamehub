@@ -1,7 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
+import GifPicker from '../components/GifPicker.jsx';
+import { cleanGif, emojiChar, gifUrl } from '../gifs.js';
 
 const fmt = (ts) => new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 const EMPTY = { friends: [], incoming: [], outgoing: [], blocked: [], unread: {} };
+
+function Gif({ gif }) {
+  const [failed, setFailed] = useState(false);
+  const g = cleanGif(gif);
+  if (!g) return null;
+  // where the picture can't load (blocked network), an emoji still says the same thing
+  if (failed) return g.p === 'e' ? <span className="gif-fallback">{emojiChar(g.id)}</span> : <span className="muted small">[GIF]</span>;
+  const style = g.p === 'g' ? { aspectRatio: `${g.w} / ${g.h}` } : undefined; // keeps the space while it loads
+  return <img className={`gif ${g.p}`} style={style} src={gifUrl(g)} alt="GIF" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} />;
+}
 
 export default function Chat({ user }) {
   const [messages, setMessages] = useState([]);
@@ -13,6 +25,7 @@ export default function Chat({ user }) {
   const [text, setText] = useState('');
   const [add, setAdd] = useState('');
   const [note, setNote] = useState('');
+  const [picking, setPicking] = useState(false);
   const ws = useRef(null);
   const list = useRef(null);
   const peerRef = useRef(null);
@@ -94,6 +107,11 @@ export default function Chat({ user }) {
     setText('');
   };
 
+  const sendGif = (gif) => {
+    send(peer ? { type: 'dm', to: peer, gif } : { type: 'msg', gif });
+    setPicking(false);
+  };
+
   const others = online.filter((u) => u !== user.name);
 
   return (
@@ -122,12 +140,14 @@ export default function Chat({ user }) {
           {shown.map((m) => (
             <div key={m.id} className={`msg${m.user === user.name ? ' mine' : ''}`}>
               <span className="who">{m.user}</span> <span className="time">{fmt(m.ts)}</span>
-              <div className="body">{m.text}</div>
+              <div className="body">{m.gif ? <Gif gif={m.gif} /> : m.text}</div>
             </div>
           ))}
         </div>
         {note && <p className="error small">{note}</p>}
+        {picking && <GifPicker onPick={sendGif} onClose={() => setPicking(false)} />}
         <form className="chat-input" onSubmit={submit}>
+          <button type="button" className="btn tool" onClick={() => setPicking(!picking)} title="Send a GIF" aria-expanded={picking} data-noi18n>GIF</button>
           <input value={text} onChange={(e) => setText(e.target.value)} maxLength={300} placeholder="Type a message…" />
           <button className="btn primary" disabled={status !== 'online'}>Send</button>
         </form>

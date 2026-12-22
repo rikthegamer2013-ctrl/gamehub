@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import { db, save, userKey } from './db.js';
 import { userFromCookieHeader, limited } from './auth.js';
 import { handleSocial, socialState } from './social.js';
+import { readMessage } from './message.js';
 
 export function attachChat(server) {
   const wss = new WebSocketServer({ noServer: true, maxPayload: 4096 });
@@ -64,13 +65,13 @@ export function attachChat(server) {
         burst.push(now);
         return handleSocial(ws.user, m, sendTo, limited);
       }
-      if (m?.type !== 'msg' || typeof m.text !== 'string') return;
+      if (m?.type !== 'msg') return;
       recent = recent.filter((t) => now - t < 5000);
       if (recent.length >= 5) return ws.send(JSON.stringify({ type: 'error', error: 'You are sending too fast.' }));
-      const text = m.text.replace(/\s+/g, ' ').trim().slice(0, 300);
-      if (!text) return;
+      const body = readMessage(m);
+      if (!body) return;
       recent.push(now);
-      const msg = { id: crypto.randomUUID(), user: ws.user, text, ts: now };
+      const msg = { id: crypto.randomUUID(), user: ws.user, ...body, ts: now };
       db.messages.push(msg);
       if (db.messages.length > 500) db.messages.splice(0, db.messages.length - 500);
       save();

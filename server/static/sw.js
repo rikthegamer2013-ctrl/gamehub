@@ -194,7 +194,14 @@ async function handle(event) {
     }
   }
   if (part && req.method === 'GET' && KINDS.has(req.destination) && !req.headers.has('range')) return cachedRoute(event, part);
-  return $scramjetController.route(event);
+  const res = await $scramjetController.route(event);
+  // a website opened outside the Browser's frame must not get the camera permission given to GameHub for AI photos
+  if (req.destination === 'document' && res.status === 200 && res.body) {
+    const headers = new Headers(res.headers);
+    headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    return new Response(res.body, { status: 200, headers });
+  }
+  return res;
 }
 
 self.addEventListener('fetch', (event) => {

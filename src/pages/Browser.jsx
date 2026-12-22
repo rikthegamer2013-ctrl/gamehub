@@ -324,7 +324,8 @@ export default function Browser() {
               hidden={t.id !== active || t.home}
               onLoad={() => patch(t.id, { loading: false })}
               title={t.title || 'Browser'}
-              allow="fullscreen; autoplay; clipboard-write; gamepad"
+              // websites run on GameHub's own address: never let them use the camera permission given for AI photos
+              allow="fullscreen; autoplay; clipboard-write; gamepad; camera 'none'; microphone 'none'; geolocation 'none'"
               allowFullScreen
             />
           ) : (

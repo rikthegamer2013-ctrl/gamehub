@@ -67,6 +67,7 @@ if (!proxyOff) {
 
 // API
 const api = express.Router();
+api.use('/ai', express.json({ limit: '1mb' })); // a whole conversation with long answers
 api.use(express.json({ limit: '20kb' }));
 api.use((req, res, next) => {
   // CSRF guard: state-changing requests must come from this site
@@ -95,6 +96,9 @@ api.get('/proxy/blocked', requireAuth, async (req, res) => {
   res.json({ blocked: !!host && (await isBlockedHost(host)) });
 });
 
+// GIPHY wants searches to come from the visitor's own browser, so its key (made for that) goes to logged-in users
+api.get('/gifs', requireAuth, (_req, res) => res.json({ key: process.env.GIPHY_API_KEY || '' }));
+
 const GAME_RE = /^[a-z0-9-]{1,30}$/;
 api.get('/scores/:game', (req, res) => {
   const { game } = req.params;
@@ -119,6 +123,11 @@ api.post('/scores/:game', requireAuth, (req, res) => {
   res.json({ ok: true });
 });
 api.use((_req, res) => res.status(404).json({ error: 'Not found.' }));
+api.use((err, _req, res, _next) => {
+  const status = err.status >= 400 && err.status < 500 ? err.status : 500;
+  if (status === 500) console.error('api error:', err);
+  res.status(status).json({ error: status === 413 ? 'That is too big to send.' : 'Something went wrong.' });
+});
 app.use('/api', api);
 
 // Built frontend (after `npm run build`)
